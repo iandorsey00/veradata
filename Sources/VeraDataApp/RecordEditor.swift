@@ -266,7 +266,8 @@ struct RecordEditor: View {
         .frame(width: 560, height: 570)
         .defaultFocus($nameFocused, true)
         .sheet(item: $verificationTarget) { target in
-            FieldVerificationView(target: target, selectedText: selectedText) {
+            FieldVerificationView(target: target, lastVerification: draft.verifications[target.key],
+                                  selectedText: selectedText) {
                 draft.verifications[target.key] = $0
             }
         }

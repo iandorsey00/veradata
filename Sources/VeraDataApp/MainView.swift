@@ -15,6 +15,13 @@ struct MainView: View {
             sidebar.frame(width: 258)
             Divider()
             detail
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    status
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 32)
+                        .frame(height: 48)
+                        .background(Color(nsColor: .windowBackgroundColor))
+                }
         }
         .background(WindowCapture { state.mainWindow = $0 })
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didActivateApplicationNotification)) {
@@ -37,7 +44,9 @@ struct MainView: View {
             RecordEditor(initial: draft, selectedText: state.selectedOriginalText, save: state.saveRecord)
         }
         .sheet(item: $state.verificationRequest) { request in
-            FieldVerificationView(target: request.target, selectedText: state.selectedOriginalText) {
+            FieldVerificationView(target: request.target,
+                                  lastVerification: request.record.verifications[request.target.key],
+                                  selectedText: state.selectedOriginalText) {
                 try state.saveVerification($0, request: request)
             }
         }
@@ -240,8 +249,6 @@ struct MainView: View {
                         .menuIndicator(.hidden).help("Record options")
                     }
                     .padding(.top, 17)
-                    status.padding(.top, 9)
-
                     Divider().padding(.top, 24)
                     if record.values.isEmpty {
                         Text("This record has no fields yet.")
@@ -291,7 +298,6 @@ struct MainView: View {
                     Text("Choose a record").font(.largeTitle.weight(.semibold))
                     Text("Select a record in the sidebar or open Quick Search.").foregroundStyle(.secondary)
                 }
-                status
             }
             .padding(32)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -371,29 +377,35 @@ private struct FieldRow: View {
                 }
             }
             Spacer(minLength: 0)
-            if let verify {
-                Button(action: verify) {
-                    Label("Verify Field…", systemImage: "checkmark.circle").labelStyle(.iconOnly)
-                }
-                .help(VeraText.format("Verify %@", field.localizedLabel))
-                .accessibilityLabel(VeraText.format("Verify %@", field.localizedLabel))
-            }
-            if let first = field.preferredRepresentation {
-                Button { _ = copy(first.text, field.localizedLabel) } label: {
-                    Label("Copy", systemImage: "doc.on.doc").labelStyle(.iconOnly)
-                }
-                .help(VeraText.format("Copy %@", field.localizedLabel)).accessibilityLabel(VeraText.format("Copy %@", field.localizedLabel))
-                if field.representations.count > 1 {
-                    Menu {
-                        ForEach(field.representations) { format in
-                            Button(format.localizedLabel) { _ = copy(format.text, field.localizedLabel) }
-                        }
-                    } label: {
-                        Text("Format")
+            if field.representations.count > 1 {
+                Menu {
+                    ForEach(field.representations) { format in
+                        Button(format.localizedLabel) { _ = copy(format.text, field.localizedLabel) }
                     }
-                    .fixedSize().accessibilityLabel(VeraText.format("Copy %@ in another format", field.localizedLabel))
+                } label: {
+                    Text("Format")
                 }
+                .fixedSize().accessibilityLabel(VeraText.format("Copy %@ in another format", field.localizedLabel))
             }
+            let preferred = field.preferredRepresentation
+            Button {
+                if let preferred { _ = copy(preferred.text, field.localizedLabel) }
+            } label: {
+                Label("Copy", systemImage: "doc.on.doc").labelStyle(.iconOnly)
+            }
+            .help(VeraText.format("Copy %@", field.localizedLabel))
+            .accessibilityLabel(VeraText.format("Copy %@", field.localizedLabel))
+            .disabled(preferred == nil)
+            .opacity(preferred == nil ? 0 : 1)
+            .accessibilityHidden(preferred == nil)
+            Button { verify?() } label: {
+                Label("Verify Field…", systemImage: "checkmark.circle").labelStyle(.iconOnly)
+            }
+            .help(VeraText.format("Verify %@", field.localizedLabel))
+            .accessibilityLabel(VeraText.format("Verify %@", field.localizedLabel))
+            .disabled(verify == nil)
+            .opacity(verify == nil ? 0 : 1)
+            .accessibilityHidden(verify == nil)
         }
         .padding(.vertical, 13)
     }

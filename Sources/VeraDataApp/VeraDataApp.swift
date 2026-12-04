@@ -212,14 +212,14 @@ final class AppState: NSObject, ObservableObject, NSWindowDelegate {
             target: VerificationTarget(key: key, title: record.fieldDefinition(key).localizedLabel, value: value))
     }
 
-    func saveVerification(_ verification: FieldVerification, request: SavedVerificationRequest) throws {
+    func saveVerification(_ verification: FieldVerification?, request: SavedVerificationRequest) throws {
         guard let index = vault.profiles.firstIndex(where: { $0.id == request.profileID }),
               let position = vault.profiles[index].records.firstIndex(where: { $0.id == request.record.id }),
               vault.profiles[index].records[position] == request.record else { throw VaultStateConflict.stale }
         var updated = vault
         updated.profiles[index].records[position].verifications[request.target.key] = verification
         try persist(updated)
-        showStatus(VeraText.text("Field verified."))
+        showStatus(VeraText.text(verification == nil ? "Verification cleared." : "Field verified."))
     }
 
     func trackVerificationSource(_ notification: Notification) {

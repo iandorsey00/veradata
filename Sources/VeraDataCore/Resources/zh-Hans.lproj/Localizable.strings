@@ -1,4 +1,8 @@
 "VeraData" = "核录";
+"Last verified %@" = "上次核对时间：%@";
+"Previous value last verified %@" = "原值上次核对时间：%@";
+"Clear verification" = "清除核对记录";
+"Verification cleared." = "已清除核对记录。";
 "Contact" = "联系人";
 "Contacts" = "联系人";
 "Address" = "地址";

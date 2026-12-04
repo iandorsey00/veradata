@@ -1,2 +1,6 @@
 /* English uses the source strings. */
 "VeraData" = "VeraData";
+"Last verified %@" = "Last verified %@";
+"Previous value last verified %@" = "Previous value last verified %@";
+"Clear verification" = "Clear verification";
+"Verification cleared." = "Verification cleared.";

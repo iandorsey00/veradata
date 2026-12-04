@@ -1,5 +1,11 @@
 # VeraData changelog
 
+## 0.12.2 · 2026-12-03
+
+- Show the last successful verification time and let users clear verification from the field comparison dialog.
+- Keep Copy and Verify buttons aligned, with Format on their left.
+- Show copy and other operation confirmations in a fixed area at the bottom of the detail pane, so fields stay in place.
+
 ## 0.12.1 · 2026-11-27
 
 - Display the name **核录** in Simplified Chinese on Mac and iPhone. The English display name is **VeraData**.

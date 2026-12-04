@@ -35,13 +35,26 @@ struct FieldVerificationView: View {
     @ViewState private var match: FieldVerification?
     @ViewState private var issue: String?
     let target: VerificationTarget
+    let lastVerification: FieldVerification?
     let selectedText: () throws -> String
-    let save: (FieldVerification) throws -> Void
+    let save: (FieldVerification?) throws -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Verify Field").font(.title2.weight(.semibold))
             Text(target.title).font(.headline)
+            if let lastVerification {
+                HStack {
+                    let date = lastVerification.checkedAt.formatted(.dateTime.month(.abbreviated).day().hour().minute())
+                    Text(VeraText.format(lastVerification.matches(target.value)
+                        ? "Last verified %@" : "Previous value last verified %@", date))
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button(VeraText.text("Clear verification")) { saveAndClose(nil) }
+                        .buttonStyle(.borderless)
+                }
+                .font(.caption)
+            }
             Text("Field value").font(.subheadline)
             ScrollView {
                 Text(FieldVerification.comparisonText(target.value) ?? "")
@@ -84,10 +97,8 @@ struct FieldVerificationView: View {
                 Spacer()
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
                 if let match, comparedOriginal == original, issue == nil {
-                    Button("Mark Verified") {
-                        do { try save(match); dismiss() }
-                        catch { issue = error.localizedDescription }
-                    }.keyboardShortcut(.defaultAction)
+                    Button("Mark Verified") { saveAndClose(match) }
+                        .keyboardShortcut(.defaultAction)
                 } else {
                     Button("Compare", action: compare).keyboardShortcut(.defaultAction)
                         .disabled(FieldVerification.comparisonText(.string(original)) == nil)
@@ -95,6 +106,13 @@ struct FieldVerificationView: View {
             }
         }
         .padding(24).frame(width: 520)
+    }
+
+    private func saveAndClose(_ verification: FieldVerification?) {
+        do {
+            try save(verification)
+            dismiss()
+        } catch { issue = error.localizedDescription }
     }
 
     private func compare() {
