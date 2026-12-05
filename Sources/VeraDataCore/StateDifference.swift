@@ -48,6 +48,7 @@ public struct StateDifference: Sendable {
                 let b = right?.fields ?? [:]
                 var fields = Set(a.keys).union(b.keys).filter { a[$0] != b[$0] }
                 if left?.label != right?.label { fields.insert("@label") }
+                if left?.category != right?.category { fields.insert("@category") }
                 if left?.aliases != right?.aliases { fields.insert("@aliases") }
                 if left?.kind != right?.kind { fields.insert("@kind") }
                 if (left?.evidence ?? []) != (right?.evidence ?? []) { fields.insert("@evidence") }
@@ -75,6 +76,7 @@ public struct StateDifference: Sendable {
         guard let record else { return nil }
         var values = record.fields.filter { fields.contains($0.key) }
         if fields.contains("@label") { values["@label"] = .string(record.label) }
+        if fields.contains("@category") { values["@category"] = record.category.map(JSONValue.string) ?? .null }
         if fields.contains("@aliases") { values["@aliases"] = .object(record.aliases.mapValues(JSONValue.string)) }
         if fields.contains("@kind") { values["@kind"] = .string(record.kind.rawValue) }
         if fields.contains("@evidence") { values["@evidence"] = .string(String(record.evidence.count)) }

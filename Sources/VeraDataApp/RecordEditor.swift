@@ -5,6 +5,7 @@ struct RecordDraft: Identifiable, Equatable {
     let id: String
     var kind: RecordKind
     var label: String
+    var category: String
     let isNew: Bool
     var known: [String: KnownDraft]
     var custom: [CustomDraft]
@@ -15,6 +16,7 @@ struct RecordDraft: Identifiable, Equatable {
         id = record?.id ?? UUID().uuidString.lowercased()
         kind = record?.kind ?? .contact
         label = record?.label ?? ""
+        category = record?.category ?? ""
         isNew = record == nil
         let fields = record?.fields ?? [:]
         verifications = record?.verifications ?? [:]
@@ -64,8 +66,10 @@ struct RecordDraft: Identifiable, Equatable {
             }
             try addAliases(item.shortcuts, for: key)
         }
+        let categoryName = category.trimmingCharacters(in: .whitespacesAndNewlines)
         var record = Record(id: id, kind: kind, label: label.trimmingCharacters(in: .whitespacesAndNewlines),
-                            fields: fields, aliases: aliases)
+                            fields: fields, aliases: aliases,
+                            category: kind == .custom && !categoryName.isEmpty ? categoryName : nil)
         record.verifications = verifications.filter { fields[$0.key] != nil }
         try record.validate()
         return record
@@ -149,11 +153,13 @@ struct RecordEditor: View {
     @ViewState private var discardChanges: Bool = false
     @ViewState private var verificationTarget: VerificationTarget?
     let initial: RecordDraft
+    let categories: [String]
     let selectedText: () throws -> String
     let save: (Record) throws -> Void
 
-    init(initial: RecordDraft, selectedText: @escaping () throws -> String, save: @escaping (Record) throws -> Void) {
+    init(initial: RecordDraft, categories: [String], selectedText: @escaping () throws -> String, save: @escaping (Record) throws -> Void) {
         self.initial = initial
+        self.categories = categories
         self.selectedText = selectedText
         self.save = save
         _draft = State(initialValue: initial)
@@ -184,6 +190,31 @@ struct RecordEditor: View {
                         Text("Record name").font(.subheadline.weight(.medium))
                         TextField("Name shown in search and the sidebar", text: $draft.label)
                             .labelsHidden().accessibilityLabel("Record name").focused($nameFocused)
+                    }
+                    if draft.kind == .custom {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("Category (optional)").font(.subheadline.weight(.medium))
+                            HStack {
+                                TextField("e.g. Travel, Finance, Memberships", text: $draft.category)
+                                    .accessibilityLabel("Category (optional)")
+                                if !categories.isEmpty {
+                                    Menu {
+                                        ForEach(categories, id: \.self) { category in
+                                            Button(category) { draft.category = category }
+                                        }
+                                        Divider()
+                                        Button("No Category") { draft.category = "" }
+                                    } label: {
+                                        Text("Choose…")
+                                    }
+                                    .help("Choose existing category")
+                                    .accessibilityLabel("Choose existing category")
+                                    .fixedSize()
+                                }
+                            }
+                            Text("Choose an existing category or enter a new one. Leave blank for Other records.")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
                     }
                     ForEach(draft.kind.fields, id: \.key) { field in
                         VStack(alignment: .leading, spacing: 6) {

@@ -17,21 +17,21 @@ This creates an ad-hoc-signed app for local use. Leave VeraData running to use i
 
 To install it in **Applications**, quit VeraData and run `./scripts/install-app.sh` after building. The script moves the new app into place and keeps the previous build if one exists.
 
-When a newer stable version is available, **Update App…** appears in the sidebar and in the **VeraData** menu. Either button opens that version on GitHub. Get the newer source, then run the build and install steps again.
+When a newer stable release with a macOS app archive is available, **Update App…** appears in the sidebar and in the **VeraData** menu. Click it to download and verify the release, then choose **Install and Restart**. VeraData replaces the installed app in place and reopens; your vault and preferences stay where they are. If the app is in a read-only directory, move it to a writable Applications folder first. A previous app bundle is retained in a hidden `.VeraData-update-…` directory beside the installed app for recovery.
 
 1. Click **Open Fictional Demo**. In another app, press **⌃⌥Space**, type `phone`, press **Return**, and paste with **⌘V**. The expected value is `+1 (202) 555-0142`.
 2. Open Quick Search again. Search for `Juniper` and press **Return** on one of the company’s two roles. The role and dates appear at the top of the palette.
 3. Search for `start year` and press **Return**. Operations Lead gives `2024` and Operations Coordinator gives `2022`. Use the arrows in the palette to switch roles or **Search All** to clear the scope.
 4. Use the profile menu to switch back to **Personal** and add your own records.
 
-You can also invoke search with **⌘K** inside VeraData. If the global shortcut conflicts with another app, choose an alternative in **Records › Global Search Shortcut**.
+You can also invoke search with **⌘K** inside VeraData. If the global shortcut conflicts with another app, choose an alternative in **Records › Global Search Shortcut**. Turn on **View › Always on Top** to keep the main VeraData window above other windows. This preference is remembered on this Mac.
 
 ## Save and back up a vault
 
 VeraData saves edits automatically. Choose **File › Save Vault As…** to create a complete working copy that includes all profiles, evidence originals and marks, export presets, settings, and revision history. The first vault save suggests `Database.veradata`. Future edits go to the new vault. You can reopen the original or another copy with **File › Open Vault…**.
 
 - **Unencrypted** creates a `.veradata` file with no vault password. Anyone who can read the file can access its contents.
-- **Password-protected** creates an encrypted `.veradata` file. Keep its password somewhere safe. Use **File › Lock Vault** to clear an open password-protected vault from the app. VeraData cannot recover its password.
+- **Password-protected** creates an encrypted `.veradata` file. Enter and confirm a password of at least 12 characters in the password dialog. Keep its password somewhere safe. Use **File › Lock Vault** to clear an open password-protected vault from the app. VeraData cannot recover its password.
 - **Back Up Records as JSON…** creates a readable copy of all profiles, records, and the global search shortcut. Evidence files and marks, export presets, and revision history are excluded. Use **File › Import Records…** to recover selected records, or **Restore Records from JSON…** to replace the records in an unencrypted vault.
 
 Either complete vault format can be saved in iCloud Drive. Work on one device at a time and let syncing finish before switching devices. VeraData rejects stale saves and blocks writes when macOS reports an unresolved conflict. Keep both files if the provider creates a conflict copy. To open a vault saved with the old `.veradatavault` extension, rename the extension to `.veradata` first.
@@ -39,6 +39,7 @@ Either complete vault format can be saved in iCloud Drive. Work on one device at
 ## Everyday use
 
 - **Store details.** Contact, address, employment, and education editors provide suggested fields. Add a custom field for anything else. The field state distinguishes omitted, unknown, and present values. If you enter a month or year only, VeraData preserves that precision.
+- **Organize custom records.** Choose **Custom record** in the record editor and enter an optional category or select an existing category from the menu. Categories group records in the sidebar and can be searched in Quick Search. Leave the category blank to keep a record under Other records.
 - **Find a field.** Search by employer, job title, field name, or familiar names such as `phone` and `job duties`. Under **Search Shortcuts** in the editor, you can add exact aliases such as `;ph`.
 - **Work through several jobs.** **Search This Record** pins a job in Quick Search. The palette remembers its scope until you switch records or choose **Search All**. In the main window, use **⌘[** and **⌘]** to step through records of the same type.
 - **Choose a format.** The **Format** menu offers available date components, phone digits, and plain text for lists. Lists display and copy with bullets by default. The phone options remove punctuation without inferring a dialing country. For an international mailing address, enter the complete address in **Mailing lines** using the destination’s spelling and line order. The automatic summary uses a U.S.-style order.
@@ -136,6 +137,8 @@ The interface follows the app’s system language in English or Simplified Chine
 ./scripts/build-app.sh
 python3 scripts/check-cli.py ./scripts/veradata
 ```
+
+To publish an in-app update, tag a stable version matching `CFBundleShortVersionString` in `scripts/Info.plist`, build the app, and attach its complete bundle to the corresponding published GitHub release as `VeraData-VERSION-macOS.zip`. For example, create the archive with `ditto -c -k --keepParent dist/VeraData.app dist/VeraData-VERSION-macOS.zip` (replace VERSION with the actual version). The updater uses the SHA-256 digest reported by GitHub for that uploaded asset, checks the app identity, version, architecture, minimum OS and code signature, and installs only after user confirmation. Tags or releases without a matching checksummed archive are not offered.
 
 See the [data specification](docs/specification.md), [JSON Schema](schema/vault-v1.schema.json), [fictional example](Sources/VeraDataApp/Resources/demo.json), and [architecture, privacy, and recovery guide](docs/architecture.md).
 

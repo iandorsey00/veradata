@@ -5,7 +5,7 @@ import VeraDataCore
 
 struct MainView: View {
     @ObservedObject var state: AppState
-    let updateURL: URL?
+    @ObservedObject var updates: AppUpdates
     @ViewState private var newProfile: Bool = false
     @ViewState private var profileName: String = ""
     @ViewState private var proposedDeletion: VeraDataCore.Record?
@@ -41,7 +41,8 @@ struct MainView: View {
             }
         }
         .sheet(item: $state.editor) { draft in
-            RecordEditor(initial: draft, selectedText: state.selectedOriginalText, save: state.saveRecord)
+            RecordEditor(initial: draft, categories: state.profile.customCategories,
+                         selectedText: state.selectedOriginalText, save: state.saveRecord)
         }
         .sheet(item: $state.verificationRequest) { request in
             FieldVerificationView(target: request.target,
@@ -106,13 +107,20 @@ struct MainView: View {
                 .tracking(-1.1)
                 .padding(.horizontal, 20).padding(.top, 21).padding(.bottom, 17)
                 .accessibilityAddTraits(.isHeader)
-            if let updateURL {
+            if updates.isInstalling {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text("Preparing update…").font(.callout).foregroundStyle(.secondary)
+                }
+                .padding(.horizontal, 20).padding(.bottom, 12)
+            } else if updates.available != nil {
                 Button {
-                    NSWorkspace.shared.open(updateURL)
+                    Task { await updates.install(state: state) }
                 } label: {
                     Label("Update App…", systemImage: "arrow.down.circle")
                 }
                 .buttonStyle(.bordered)
+                .disabled(!state.canSwitchVault)
                 .padding(.horizontal, 20).padding(.bottom, 12)
             }
             if state.showsVaultFilename {
@@ -157,21 +165,18 @@ struct MainView: View {
                 Spacer()
             } else {
                 List(selection: $state.recordID) {
-                    ForEach(RecordKind.allCases) { kind in
-                        let records = state.profile.records.filter { $0.kind == kind }
-                        if !records.isEmpty {
-                            Section(VeraText.text(kind.section)) {
-                                ForEach(records) { record in
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text(record.label).font(.body.weight(.medium)).lineLimit(1)
-                                        if !record.subtitle.isEmpty {
-                                            Text(record.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(2)
-                                        }
+                    ForEach(state.profile.recordGroups) { group in
+                        Section(group.title) {
+                            ForEach(group.records) { record in
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(record.label).font(.body.weight(.medium)).lineLimit(1)
+                                    if !record.subtitle.isEmpty {
+                                        Text(record.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(2)
                                     }
-                                    .padding(.vertical, 5)
-                                    .tag(record.id)
-                                    .accessibilityElement(children: .combine)
                                 }
+                                .padding(.vertical, 5)
+                                .tag(record.id)
+                                .accessibilityElement(children: .combine)
                             }
                         }
                     }

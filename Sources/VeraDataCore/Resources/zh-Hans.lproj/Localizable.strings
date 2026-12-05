@@ -520,3 +520,35 @@
 "Unable to create a vault file in this folder." = "无法在此文件夹中创建资料库文件。";
 "Unable to save the vault." = "无法保存资料库。";
 "Update App…" = "更新应用…";
+
+/* Window preferences, custom categories, and password dialog */
+"Always on Top" = "始终置顶";
+"Encrypt Vault" = "加密资料库";
+"Category (optional)" = "分类（可选）";
+"e.g. Travel, Finance, Memberships" = "例如：旅行、财务、会员";
+"No Category" = "无分类";
+"Choose existing category" = "选择已有分类";
+"Choose an existing category or enter a new one. Leave blank for Other records." = "选择已有分类或输入新分类。留空则归入其他记录。";
+"Only custom records can have a nonempty category name." = "只有自定义记录可以设置非空分类名称。";
+"Record category must be text." = "记录分类必须为文本。";
+"Enter a password to continue." = "请输入密码以继续。";
+"Re-enter your password to confirm it." = "请再次输入密码以确认。";
+"Passwords match." = "两次输入的密码一致。";
+
+/* In-app updates */
+"Preparing update…" = "正在准备更新…";
+"Install VeraData %@?" = "安装核录 %@？";
+"The verified update is ready. VeraData will replace the app and reopen. Your vault and preferences will remain unchanged." = "更新已通过验证。核录将替换当前应用并重新打开，资料库和偏好设置保持不变。";
+"Install and Restart" = "安装并重新启动";
+"Close any open record edits or reviews before updating VeraData." = "更新核录前，请关闭所有打开的记录编辑或审阅窗口。";
+"VeraData could not be updated. %@" = "无法更新核录。%@";
+"Move VeraData to a writable Applications folder before updating." = "更新前，请将核录移至可写入的应用程序文件夹。";
+"The update download failed." = "更新下载失败。";
+"The downloaded update has an unexpected size." = "下载的更新文件大小不符。";
+"The downloaded update failed its checksum verification." = "下载的更新未通过校验和验证。";
+"The update archive could not be extracted." = "无法解压更新文件。";
+"The downloaded app does not match the expected VeraData release." = "下载的应用与预期的核录版本不符。";
+"This VeraData release does not support the Mac’s current processor architecture." = "此核录版本不支持 Mac 当前的处理器架构。";
+"This VeraData release requires a newer version of macOS." = "此核录版本需要更新的 macOS 版本。";
+"The downloaded app failed its code signature verification." = "下载的应用未通过代码签名验证。";
+"The installed app changed during the update. Reopen VeraData and try again." = "更新期间已安装的应用发生变化。请重新打开核录后重试。";

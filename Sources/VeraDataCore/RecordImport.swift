@@ -122,7 +122,8 @@ public struct RecordImportReview: Sendable {
                     copy.verifications = [:]
                     updated.records.append(copy)
                 } else {
-                    let copy = Record(kind: record.kind, label: record.label, fields: record.fields, aliases: record.aliases)
+                    let copy = Record(kind: record.kind, label: record.label, fields: record.fields, aliases: record.aliases,
+                                      category: record.category)
                     ids.insert(copy.id)
                     updated.records.append(copy)
                 }

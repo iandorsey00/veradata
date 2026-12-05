@@ -15,7 +15,7 @@ struct VeraDataApp: App {
 
     var body: some Scene {
         Window(VeraText.text("VeraData"), id: "vault") {
-            MainView(state: state, updateURL: updates.updateURL)
+            MainView(state: state, updates: updates)
                 .frame(minWidth: 690, minHeight: 480)
                 .tint(.blue)
                 .task { await updates.monitor() }
@@ -24,8 +24,9 @@ struct VeraDataApp: App {
         .defaultSize(width: 1020, height: 690)
         .commands {
             CommandGroup(after: .appInfo) {
-                if let url = updates.updateURL {
-                    Button("Update App…") { NSWorkspace.shared.open(url) }
+                if updates.available != nil {
+                    Button("Update App…") { Task { await updates.install(state: state) } }
+                        .disabled(updates.isInstalling || !state.canSwitchVault)
                 }
             }
             CommandGroup(replacing: .newItem) {
@@ -46,6 +47,9 @@ struct VeraDataApp: App {
                 Button("Import Records…", action: state.chooseImport).disabled(!state.canEdit)
                 Button("Export Data…") { state.openExport() }.disabled(!state.canExportData)
                 Button("Export for iPhone…") { state.phoneExportOpen = true }.disabled(!state.canExportToPhone)
+            }
+            CommandGroup(after: .toolbar) {
+                Toggle("Always on Top", isOn: $state.alwaysOnTop)
             }
             CommandMenu("Records") {
                 Button("Quick Search") { state.openSearch() }.keyboardShortcut("k")
@@ -91,6 +95,12 @@ final class AppState: NSObject, ObservableObject, NSWindowDelegate {
     @Published private(set) var reloadPending = false
     @Published private(set) var canEdit = true
     @Published private(set) var shortcutAvailable = false
+    @Published var alwaysOnTop = UserDefaults.standard.bool(forKey: "AlwaysOnTop") {
+        didSet {
+            UserDefaults.standard.set(alwaysOnTop, forKey: "AlwaysOnTop")
+            applyWindowLevel()
+        }
+    }
 
     private(set) var index = RetrievalIndex(records: [])
     private var store: VaultFile
@@ -112,7 +122,13 @@ final class AppState: NSObject, ObservableObject, NSWindowDelegate {
     private var verificationSource = NSWorkspace.shared.frontmostApplication
     private var pinnedRecordID: String?
     private var statusReset: Task<Void, Never>?
-    weak var mainWindow: NSWindow?
+    weak var mainWindow: NSWindow? {
+        didSet { applyWindowLevel() }
+    }
+
+    private func applyWindowLevel() {
+        mainWindow?.level = alwaysOnTop ? .floating : .normal
+    }
 
     override init() {
         let custom = ProcessInfo.processInfo.environment["VERADATA_VAULT_PATH"]
@@ -263,7 +279,7 @@ final class AppState: NSObject, ObservableObject, NSWindowDelegate {
 
     func stepTarget(_ direction: Int, from id: String? = nil) -> Record? {
         guard let record = profile.records.first(where: { $0.id == (id ?? recordID) }) else { return nil }
-        let peers = profile.records.filter { $0.kind == record.kind }
+        let peers = profile.recordGroups.filter { $0.kind == record.kind }.flatMap(\.records)
         guard let position = peers.firstIndex(where: { $0.id == record.id }),
               peers.indices.contains(position + direction) else { return nil }
         return peers[position + direction]
@@ -358,30 +374,7 @@ final class AppState: NSObject, ObservableObject, NSWindowDelegate {
     }
 
     private func requestVaultPassword(creating: Bool, filename: String) -> String? {
-        let panel = NSAlert()
-        panel.messageText = VeraText.text(creating ? "Set Vault Password" : "Unlock Vault")
-        panel.informativeText = creating
-            ? VeraText.text("Use at least 12 characters and save the password somewhere safe. VeraData cannot recover it.")
-            : filename
-        let password = NSSecureTextField()
-        password.placeholderString = VeraText.text("Vault password")
-        let confirmation = NSSecureTextField()
-        confirmation.placeholderString = VeraText.text("Confirm password")
-        let inputs = NSStackView(views: creating ? [password, confirmation] : [password])
-        inputs.orientation = .vertical
-        inputs.alignment = .width
-        inputs.spacing = 8
-        inputs.frame = CGRect(x: 0, y: 0, width: 270, height: creating ? 58 : 25)
-        panel.accessoryView = inputs
-        panel.window.initialFirstResponder = password
-        panel.addButton(withTitle: VeraText.text(creating ? "Create" : "Unlock"))
-        panel.addButton(withTitle: VeraText.text("Cancel"))
-        guard panel.runModal() == .alertFirstButtonReturn else { return nil }
-        guard !creating || password.stringValue == confirmation.stringValue else {
-            problem = VeraText.text("The vault passwords do not match.")
-            return nil
-        }
-        return password.stringValue
+        VaultPasswordDialog(creating: creating, filename: filename).run()
     }
 
     func saveVaultAs() {

@@ -225,12 +225,9 @@ private struct ProfileRecords: View {
     var body: some View {
         if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             List {
-                ForEach(RecordKind.allCases) { kind in
-                    let records = profile.records.filter { $0.kind == kind }
-                    if !records.isEmpty {
-                        Section(VeraText.text(kind.section)) {
-                            ForEach(records) { record in recordLink(record) }
-                        }
+                ForEach(profile.recordGroups) { group in
+                    Section(group.title) {
+                        ForEach(group.records) { record in recordLink(record) }
                     }
                 }
             }

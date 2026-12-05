@@ -130,6 +130,11 @@
           "type": "string",
           "minLength": 1
         },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+        },
         "fields": {
           "type": "object",
           "propertyNames": {
@@ -154,6 +159,16 @@
       },
       "additionalProperties": false,
       "allOf": [
+        {
+          "if": {
+            "required": ["category"]
+          },
+          "then": {
+            "properties": {
+              "kind": {"const": "custom"}
+            }
+          }
+        },
         {
           "if": {
             "properties": {

@@ -104,16 +104,18 @@ public struct Record: Identifiable, Equatable, Sendable {
     public let id: String
     public let kind: RecordKind
     public var label: String
+    public var category: String?
     public var fields: [String: JSONValue]
     public var aliases: [String: String]
     public var evidence: [EvidenceMark] = []
     public var verifications: [String: FieldVerification] = [:]
 
     public init(id: String = UUID().uuidString.lowercased(), kind: RecordKind, label: String,
-                fields: [String: JSONValue] = [:], aliases: [String: String] = [:]) {
+                fields: [String: JSONValue] = [:], aliases: [String: String] = [:], category: String? = nil) {
         self.id = id
         self.kind = kind
         self.label = label
+        self.category = category
         self.fields = fields
         self.aliases = aliases
     }
@@ -144,8 +146,10 @@ public struct Record: Identifiable, Equatable, Sendable {
             parts = [name, period]
         case .address:
             parts = [fields["use"]?.string.map { VeraText.text($0) } ?? "", VeraText.text(addressStatus)]
-        case .contact, .custom:
+        case .contact:
             parts = [kind.localizedTitle]
+        case .custom:
+            parts = [category ?? kind.localizedTitle]
         }
         return parts.filter { !$0.isEmpty }.joined(separator: " · ")
     }
@@ -161,6 +165,7 @@ public struct Record: Identifiable, Equatable, Sendable {
             "id": .string(id), "kind": .string(kind.rawValue), "label": .string(label),
             "fields": .object(fields),
         ]
+        if let category { object["category"] = .string(category) }
         if !aliases.isEmpty { object["aliases"] = .object(aliases.mapValues(JSONValue.string)) }
         return .object(object)
     }
@@ -174,6 +179,12 @@ public struct Record: Identifiable, Equatable, Sendable {
         try validateID(id, at: "Record ID")
         guard !label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw DataIssue("Enter a record name.")
+        }
+        if let category {
+            guard kind == .custom, !category.isEmpty,
+                  category == category.trimmingCharacters(in: .whitespacesAndNewlines) else {
+                throw DataIssue("Only custom records can have a nonempty category name.")
+            }
         }
         guard fields.keys.allSatisfy({ !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) else {
             throw DataIssue("Field names cannot be empty.")
@@ -211,11 +222,50 @@ public struct Profile: Identifiable, Equatable, Sendable {
     public var name: String
     public var records: [Record]
 
+    /// Sidebar groups keep the built-in kinds first and named custom categories together.
+    public var recordGroups: [RecordGroup] {
+        RecordKind.allCases.flatMap { kind -> [RecordGroup] in
+            let matching = records.filter { $0.kind == kind }
+            guard kind == .custom else {
+                return matching.isEmpty ? [] : [RecordGroup(kind: kind, category: nil, records: matching)]
+            }
+            let categories = Dictionary(grouping: matching) { $0.category?.lowercased() }
+            let named = categories.compactMap { key, records -> RecordGroup? in
+                guard key != nil, let category = records.first?.category else { return nil }
+                return RecordGroup(kind: .custom, category: category, records: records)
+            }.sorted {
+                let comparison = $0.title.localizedStandardCompare($1.title)
+                return comparison == .orderedSame ? $0.title < $1.title : comparison == .orderedAscending
+            }
+            if let other = categories[nil] {
+                return named + [RecordGroup(kind: .custom, category: nil, records: other)]
+            }
+            return named
+        }
+    }
+
+    public var customCategories: [String] {
+        recordGroups.compactMap(\.category)
+    }
+
     public init(id: String = UUID().uuidString.lowercased(), name: String, records: [Record] = []) {
         self.id = id
         self.name = name
         self.records = records
     }
+}
+
+public struct RecordGroup: Identifiable, Sendable {
+    public struct ID: Hashable, Sendable {
+        let kind: RecordKind
+        let category: String?
+    }
+
+    public let kind: RecordKind
+    public let category: String?
+    public let records: [Record]
+    public var id: ID { ID(kind: kind, category: category?.lowercased()) }
+    public var title: String { category ?? VeraText.text(kind.section) }
 }
 
 public enum SearchShortcut: String, CaseIterable, Identifiable, Sendable {
@@ -298,7 +348,7 @@ public struct Vault: Equatable, Sendable {
     }
 
     static func decodeRecord(_ value: JSONValue, at path: String, includeEvidence: Bool = false, includeVerifications: Bool = false) throws -> Record {
-        var keys: Set<String> = ["id", "kind", "label", "fields", "aliases"]
+        var keys: Set<String> = ["id", "kind", "label", "fields", "aliases", "category"]
         if includeEvidence { keys.insert("evidence") }
         if includeVerifications { keys.insert("verifications") }
         let object = try requireObject(value, at: path, keys: keys)
@@ -311,7 +361,11 @@ public struct Vault: Equatable, Sendable {
         guard aliases.values.allSatisfy({ $0.string != nil }) else {
             throw DataIssue(VeraText.format("%@ shortcuts must point to text field keys.", path))
         }
-        var record = Record(id: id, kind: kind, label: label, fields: fields, aliases: aliases.compactMapValues(\.string))
+        if let category = object["category"], category.string == nil {
+            throw DataIssue("Record category must be text.")
+        }
+        var record = Record(id: id, kind: kind, label: label, fields: fields,
+                            aliases: aliases.compactMapValues(\.string), category: object["category"]?.string)
         if let evidence = object["evidence"] {
             record.evidence = try JSONDecoder().decode([EvidenceMark].self, from: evidence.data())
         }
