@@ -22,7 +22,7 @@ final class VaultPasswordDialog: NSObject, NSTextFieldDelegate {
 
         let inputs = NSStackView()
         inputs.orientation = .vertical
-        inputs.alignment = .width
+        inputs.alignment = .leading
         inputs.spacing = 6
 
         if creating {
@@ -32,6 +32,7 @@ final class VaultPasswordDialog: NSObject, NSTextFieldDelegate {
             guidance.textColor = .secondaryLabelColor
             guidance.preferredMaxLayoutWidth = width
             inputs.addArrangedSubview(guidance)
+            guidance.widthAnchor.constraint(equalTo: inputs.widthAnchor).isActive = true
             inputs.setCustomSpacing(16, after: guidance)
         }
         addField(password, label: "Vault password", to: inputs)
@@ -42,6 +43,7 @@ final class VaultPasswordDialog: NSObject, NSTextFieldDelegate {
             feedback.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
             feedback.preferredMaxLayoutWidth = width
             inputs.addArrangedSubview(feedback)
+            feedback.widthAnchor.constraint(equalTo: inputs.widthAnchor).isActive = true
             feedback.heightAnchor.constraint(equalToConstant: 34).isActive = true
             inputs.setCustomSpacing(10, after: confirmation)
         }
@@ -78,6 +80,7 @@ final class VaultPasswordDialog: NSObject, NSTextFieldDelegate {
         field.setAccessibilityLabel(VeraText.text(label))
         stack.addArrangedSubview(title)
         stack.addArrangedSubview(field)
+        field.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
         field.heightAnchor.constraint(equalToConstant: 30).isActive = true
     }
 

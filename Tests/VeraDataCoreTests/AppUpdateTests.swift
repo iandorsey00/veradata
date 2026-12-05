@@ -25,7 +25,8 @@ struct AppUpdateTests {
             release("v0.99.0/other"), release("v0.14.0", draft: true),
             release("v0.13.0", prerelease: true), release("v0.12.0", asset: false),
         ])
-        let update = try #require(AppUpdate.newerRelease(installed: "0.9.9", data: data))
+        let candidate = try AppUpdate.newerRelease(installed: "0.9.9", data: data)
+        let update = try #require(candidate)
         #expect(update.version == "0.11.2")
         #expect(update.downloadURL.absoluteString == "https://github.com/iandorsey00/veradata/releases/download/v0.11.2/VeraData-0.11.2-macOS.zip")
         #expect(update.sha256 == checksum)
