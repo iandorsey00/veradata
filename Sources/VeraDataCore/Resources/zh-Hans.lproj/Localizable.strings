@@ -535,6 +535,11 @@
 "Re-enter your password to confirm it." = "请再次输入密码以确认。";
 "Passwords match." = "两次输入的密码一致。";
 
+/* Help menu */
+"Copy Version %@" = "复制版本号 %@";
+"version" = "版本号";
+"VeraData on GitHub" = "在 GitHub 上查看核录";
+
 /* In-app updates */
 "Preparing update…" = "正在准备更新…";
 "Install VeraData %@?" = "安装核录 %@？";

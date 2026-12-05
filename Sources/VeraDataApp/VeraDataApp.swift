@@ -51,6 +51,14 @@ struct VeraDataApp: App {
             CommandGroup(after: .toolbar) {
                 Toggle("Always on Top", isOn: $state.alwaysOnTop)
             }
+            CommandGroup(after: .help) {
+                if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
+                    Button(VeraText.format("Copy Version %@", version)) { state.copy(version, label: "version") }
+                }
+                Button(VeraText.text("VeraData on GitHub")) {
+                    NSWorkspace.shared.open(URL(string: "https://github.com/iandorsey00/veradata")!)
+                }
+            }
             CommandMenu("Records") {
                 Button("Quick Search") { state.openSearch() }.keyboardShortcut("k")
                 Button("Search This Record") { state.openSearch(scopedTo: state.record?.id) }
