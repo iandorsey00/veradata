@@ -1,5 +1,16 @@
 # VeraData changelog
 
+## 0.13.0 · 2026-12-05
+
+- Keep VeraData above other windows with **View › Always on Top**; the setting is remembered across launches.
+- Organize custom records into named, searchable categories, including in the iPhone companion. Existing records without a category stay under Other records.
+- Set, confirm, and enter vault passwords in a redesigned dialog with wide, labeled secure fields and live validation.
+- Download and verify stable releases directly through **Update App…**, then install and relaunch with the previous app kept for recovery.
+- Copy the installed version and open the project on GitHub from the Help menu.
+- Add privacy-safe cloud setup, publication checks, and compiled portable Swift model tests for Linux development.
+
+Update older VeraData installations manually to this release to enable the in-app installer for future updates. Older Mac and iPhone versions that predate categories cannot read records containing category metadata; update the receiving app before transferring categorized records.
+
 ## 0.12.2 · 2026-12-03
 
 - Show the last successful verification time and let users clear verification from the field comparison dialog.

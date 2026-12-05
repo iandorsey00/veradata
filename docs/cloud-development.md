@@ -9,7 +9,7 @@ approved for publication. Create a reusable Codex Cloud environment named
 VeraData with the repository and `main` as the baseline. Each task works in a
 separate checkout/branch. Keep native Macs available for Apple SDK tests.
 
-Current baseline: VeraData 0.12.2 (`4fc7b6d`). The cloud has two independent
+Original cloud validation baseline: VeraData 0.12.2 (`4fc7b6d`). The cloud has two independent
 check suites: Python fixture/schema/publication checks and a compiled portable
 Swift model suite. Neither uses real vaults or credentials.
 
@@ -140,7 +140,7 @@ serialization and omission from mobile transfers, and bounded file-import reads.
 The Mac/iPhone package retains its original products and entire native test suite.
 Linux explicitly excludes the vault archive, file store, revision and preset
 persistence, and transaction/change-set modules and associated native tests.
-The three native persistence cases embedded in otherwise portable test files are
+Native persistence cases embedded in otherwise portable test files are
 compiled only on Apple platforms. This is not a Linux VeraData app or a supported
 Linux vault writer. The same source implements field and evidence semantics on
 both platforms, not a test-only mock storage layer.
