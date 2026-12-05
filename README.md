@@ -131,6 +131,18 @@ The interface follows the app’s system language in English or Simplified Chine
 
 ## Development
 
+See the [cloud development guide](docs/cloud-development.md) for portable checks, native platform requirements, and the public repository privacy boundary.
+
+On a fresh x86_64 Debian cloud environment, run `./scripts/setup-cloud.sh` for the pinned toolchain and both portable check suites. On Linux, with Swift 6.2 or later installed:
+
+```sh
+./scripts/test-portable.sh
+```
+
+This tests the portable model only, not native vault storage or the apps. The Linux package uses Swift Crypto; the Apple builds remain dependency-free.
+
+On macOS:
+
 ```sh
 ./scripts/test.sh
 ./scripts/build-app.sh

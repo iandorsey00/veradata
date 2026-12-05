@@ -345,10 +345,10 @@ public struct Vault: Equatable, Sendable {
                 "records": .array(try profile.records.map { record in
                     var object = record.json.object ?? [:]
                     if includeEvidence, !record.evidence.isEmpty {
-                        object["evidence"] = try JSONValue.parse(VaultState.encode(record.evidence))
+                        object["evidence"] = try JSONValue.parse(JSONValue.encodeMetadata(record.evidence))
                     }
                     if includeVerifications, !record.verifications.isEmpty {
-                        object["verifications"] = try JSONValue.parse(VaultState.encode(record.verifications))
+                        object["verifications"] = try JSONValue.parse(JSONValue.encodeMetadata(record.verifications))
                     }
                     return .object(object)
                 }),

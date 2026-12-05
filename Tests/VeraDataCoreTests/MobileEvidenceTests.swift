@@ -8,8 +8,8 @@ struct MobileEvidenceTests {
     @Test func transfersOnlyExplicitEvidenceAndReusesTheOriginalBytes() throws {
         let pdf = Data("Fictional PDF source".utf8)
         let image = Data("Fictional image source".utf8)
-        let visible = EvidenceFileStore.document(for: pdf, name: "Fictional letter.pdf", kind: .pdf)
-        let excluded = EvidenceFileStore.document(for: image, name: "Fictional image.png", kind: .image)
+        let visible = EvidenceDocument.document(for: pdf, name: "Fictional letter.pdf", kind: .pdf)
+        let excluded = EvidenceDocument.document(for: image, name: "Fictional image.png", kind: .image)
         var first = Record(id: "address", kind: .address, label: "Fictional address",
                            fields: ["city": .string("Example City"), "line1": .string("4 Example Street")])
         let mark = try EvidenceMark(document: visible, page: 2, region: area, record: first, keys: ["city", "line1"])
@@ -49,7 +49,7 @@ struct MobileEvidenceTests {
 
     @Test func tamperedMissingAndUnreferencedEvidenceCannotBeImported() throws {
         let pdf = Data("Fictional PDF source".utf8)
-        let document = EvidenceFileStore.document(for: pdf, name: "Fictional.pdf", kind: .pdf)
+        let document = EvidenceDocument.document(for: pdf, name: "Fictional.pdf", kind: .pdf)
         var record = Record(id: "address", kind: .address, label: "Fictional address", fields: ["city": .string("Example City")])
         record.evidence = [try EvidenceMark(document: document, page: 0, region: area, record: record, keys: ["city"])]
         let vault = Vault(profiles: [Profile(id: "demo", name: "Fictional", records: [record])])

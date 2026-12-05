@@ -17,7 +17,11 @@ public enum VeraText {
         return .module
     }()
 
-    private static let chinese = bundle.url(forResource: "zh-Hans", withExtension: "lproj").flatMap(Bundle.init(url:))
+    private static let chinese = (
+        // SwiftPM lowercases localization directories on Linux.
+        bundle.url(forResource: "zh-Hans", withExtension: "lproj")
+            ?? bundle.url(forResource: "zh-hans", withExtension: "lproj")
+    ).flatMap(Bundle.init(url:))
 
     public static func text(_ key: String, language: String? = nil) -> String {
         let preferred = language ?? Bundle.main.preferredLocalizations.first ?? "en"
