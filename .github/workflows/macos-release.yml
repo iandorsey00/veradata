@@ -5,6 +5,8 @@ on:
   push:
     branches:
       - 'release/**'
+    tags:
+      - 'v*'
 
 permissions:
   contents: read
@@ -14,6 +16,9 @@ jobs:
     # The hosted Apple Silicon image includes the stable Xcode 27.2 SDK.
     runs-on: xcode-27
     timeout-minutes: 25
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+      sha256: ${{ steps.package.outputs.sha256 }}
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
@@ -49,8 +54,11 @@ jobs:
           for binary in Contents/MacOS/VeraData Contents/Helpers/veradata; do
             xcrun vtool -show-build "$check/VeraData.app/$binary"
           done
-          shasum -a 256 "$archive"
+          checksum="$(shasum -a 256 "$archive" | awk '{print $1}')"
+          echo "SHA-256: $checksum"
           echo "archive=$archive" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "sha256=$checksum" >> "$GITHUB_OUTPUT"
       - name: Upload the verified archive
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -59,3 +67,63 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
+
+  # A version tag requests a draft; nothing is made public automatically.
+  draft-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 10
+    steps:
+      - name: Check out the tagged source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Retrieve the verified archive from this run
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: macos-release-${{ github.sha }}
+          path: dist
+      - name: Confirm the archive and create a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+          CHECKSUM: ${{ needs.build.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_NAME" = "v$VERSION"
+          archive="dist/VeraData-${VERSION}-macOS.zip"
+          printf '%s  %s\n' "$CHECKSUM" "$archive" | sha256sum --check
+          python3 - <<'PYTHON'
+          import os
+          import re
+          from pathlib import Path
+
+          version = os.environ["VERSION"]
+          changelog = Path("CHANGELOG.md").read_text()
+          heading = re.search(r"^## " + re.escape(version) + r" · .+$", changelog, re.M)
+          if heading is None:
+              raise SystemExit("The tagged version has no changelog entry.")
+          notes = changelog[heading.end():].split("\n## ", 1)[0].strip()
+          Path("dist/release-notes.md").write_text(
+              notes + "\n\nBuilt on Apple Silicon with the stable macOS 27.2 SDK "
+              "(Xcode 27.2); deployment target macOS 14.0. The ZIP contains the "
+              "app and its bundled CLI.\n"
+          )
+          PYTHON
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft \
+            --title "VeraData $VERSION · 核录" --notes-file dist/release-notes.md "$archive"
+          for attempt in 1 2 3 4 5; do
+            release_json="$(gh api "repos/$GITHUB_REPOSITORY/releases" | jq -c --arg tag "$GITHUB_REF_NAME" '.[] | select(.tag_name == $tag)')"
+            test "$(jq -r '.draft' <<< "$release_json")" = true
+            digest="$(jq -r --arg name "$(basename "$archive")" '.assets[] | select(.name == $name) | .digest' <<< "$release_json")"
+            if [ "$digest" = "sha256:$CHECKSUM" ]; then
+              echo "Draft asset checksum verified: $digest"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "The draft asset checksum could not be verified." >&2
+          exit 1
