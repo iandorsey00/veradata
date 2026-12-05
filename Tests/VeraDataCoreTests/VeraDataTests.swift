@@ -9,7 +9,7 @@ struct VeraDataTests {
             .appendingPathComponent("Sources/VeraDataApp/Resources/demo.json")
     }
 
-    private func demo() throws -> Vault { try VaultFile.readBackup(demoURL) }
+    private func demo() throws -> Vault { try Vault(data: JSONValue.readData(demoURL)) }
 
     @Test func testDemoRoundTripAndLabels() throws {
         let original = try demo()
@@ -47,7 +47,7 @@ struct VeraDataTests {
         #expect(field.display == "示例路 4\n示例市, 00122\n{{line1}}")
         #expect(field.representations.last?.text == template)
         #expect(address.projection(keys: ["formatted"]).object?["formatted"] == .string(template))
-        let doc = EvidenceFileStore.document(for: Data("fixture".utf8), name: "Fictional.pdf", kind: .pdf)
+        let doc = EvidenceDocument.document(for: Data("fixture".utf8), name: "Fictional.pdf", kind: .pdf)
         let mark = try EvidenceMark(document: doc, page: 0, region: EvidenceRegion(x: 0, y: 0, width: 1, height: 1),
                                     record: address, keys: ["formatted"])
         #expect(mark.matches("formatted", in: address))
@@ -250,6 +250,7 @@ struct VeraDataTests {
         #expect(custom.values.first?.localizesLabel == false)
     }
 
+    #if !os(Linux)
     @Test func testFreshBackupRestoreAndConflictingWrites() throws {
         let base = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: base) }
@@ -283,6 +284,8 @@ struct VeraDataTests {
         #expect(throws: (any Error).self) { try store.save(Vault()) }
         #expect(try Data(contentsOf: url) == broken)
     }
+
+    #endif
 
     @Test func testSearchPerformanceOnLargeFictionalProfile() throws {
         let sample = try #require(demo().profiles[0].records.first { $0.kind == .employment })

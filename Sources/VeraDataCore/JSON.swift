@@ -59,6 +59,21 @@ public enum JSONValue: Equatable, Sendable {
     }
 
     public static let maxBytes = 16 * 1024 * 1024
+    // Shared bounded JSON file reader and stable encoding for Codable metadata.
+    static func readData(_ url: URL) throws -> Data {
+        let file = try FileHandle(forReadingFrom: url)
+        defer { try? file.close() }
+        let data = try file.read(upToCount: maxBytes + 1) ?? Data()
+        guard data.count <= maxBytes else { throw DataIssue("JSON exceeds the 16 MiB limit.") }
+        return data
+    }
+
+    static func encodeMetadata<T: Encodable>(_ value: T) throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        return try encoder.encode(value)
+    }
+
     public static let maxDepth = 64
 
     public func data() throws -> Data {

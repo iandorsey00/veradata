@@ -88,10 +88,6 @@ public struct VaultFile {
     }
 
     static func readData(_ url: URL) throws -> Data {
-        let file = try FileHandle(forReadingFrom: url)
-        defer { try? file.close() }
-        let data = try file.read(upToCount: JSONValue.maxBytes + 1) ?? Data()
-        guard data.count <= JSONValue.maxBytes else { throw DataIssue("JSON exceeds the 16 MiB limit.") }
-        return data
+        try JSONValue.readData(url)
     }
 }

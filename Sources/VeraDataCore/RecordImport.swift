@@ -4,7 +4,7 @@ public struct RecordImport: Equatable, Sendable {
     public let profiles: [Profile]
 
     public static func read(_ url: URL) throws -> RecordImport {
-        try RecordImport(data: VaultFile.readData(url), fallbackLabel: url.deletingPathExtension().lastPathComponent)
+        try RecordImport(data: JSONValue.readData(url), fallbackLabel: url.deletingPathExtension().lastPathComponent)
     }
 
     public init(data: Data, fallbackLabel: String = "Imported Record") throws {

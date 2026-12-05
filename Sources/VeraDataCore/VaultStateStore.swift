@@ -43,9 +43,7 @@ public struct VaultState: Codable, Equatable, Sendable {
     }
 
     static func encode<T: Encodable>(_ value: T) throws -> Data {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.sortedKeys]
-        return try encoder.encode(value)
+        try JSONValue.encodeMetadata(value)
     }
 }
 

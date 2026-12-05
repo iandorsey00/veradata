@@ -7,3 +7,27 @@ generated_images/
 xcuserdata/
 *.veradata
 *.veradatavault
+
+# Local vault data, recovery files, and credentials must never enter the public repo.
+private/
+local-data/
+backups/
+exports/
+*.evidence/
+*.export-presets/
+*.history/
+.vault.lock
+.veradata-write-*
+vault.json
+vault-*.json
+*.veradata.*
+*.veradatavault.*
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.mobileprovision
+.venv/
+__pycache__/

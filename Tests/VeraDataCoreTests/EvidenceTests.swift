@@ -7,7 +7,7 @@ struct EvidenceTests {
         var address = Record(id: "address", kind: .address, label: "Fictional address",
                              fields: ["line1": .string("4 Example Street"), "city": .string("Example City"),
                                       "postalCode": .string("00123")])
-        let document = EvidenceFileStore.document(for: Data("fictional file".utf8), name: "Fictional letter.pdf", kind: .pdf)
+        let document = EvidenceDocument.document(for: Data("fictional file".utf8), name: "Fictional letter.pdf", kind: .pdf)
         let region = EvidenceRegion(x: 0.1, y: 0.2, width: 0.6, height: 0.15)
         let mark = try EvidenceMark(document: document, page: 1, region: region, record: address,
                                     keys: ["line1", "city", "postalCode"])
@@ -32,6 +32,7 @@ struct EvidenceTests {
         }
     }
 
+    #if !os(Linux)
     @Test func localCopiesDeduplicateDetectTamperingAndSurviveRestoringALink() throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }
@@ -63,4 +64,5 @@ struct EvidenceTests {
         try Data("edited".utf8).write(to: path)
         #expect(throws: DataIssue.self) { try files.read(document) }
     }
+    #endif
 }

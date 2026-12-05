@@ -73,6 +73,8 @@ struct CustomCategoryTests {
         #expect(result.records[1].id != "pass")
     }
 
+    // Revision storage and its diff are part of the native-only vault persistence suite.
+    #if !os(Linux)
     @Test func categoryOnlyEditAppearsInRevisionDifference() throws {
         var record = Record(id: "pass", kind: .custom, label: "Rail pass", category: "Travel")
         var vault = Vault(profiles: [Profile(id: "personal", name: "Personal", records: [record])])
@@ -86,4 +88,5 @@ struct CustomCategoryTests {
         #expect(entry.before?.object?["@category"] == .string("Travel"))
         #expect(entry.after?.object?["@category"] == .string("Finance"))
     }
+    #endif
 }
