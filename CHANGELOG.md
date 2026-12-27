@@ -1,5 +1,9 @@
 # VeraData changelog
 
+## 0.13.1 · 2026-12-27
+
+- Refresh the VeraData app icons for macOS and the iPhone companion with a blue record card and an amber checkmark.
+
 ## 0.13.0 · 2026-12-05
 
 - Keep VeraData above other windows with **View › Always on Top**; the setting is remembered across launches.
